@@ -1,0 +1,72 @@
+name: Infinite Calc CI
+on: [push]
+permissions:
+  contents: read
+concurrency:
+  group: infinite-calc-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install C tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang make libcriterion-dev clang-tidy llvm libclang-rt-dev gcovr
+      - name: Build
+        run: make
+      - name: Test
+        run: make tests_run
+      - name: Lint
+        run: make lint
+  gui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gui
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Node 24
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo SHASUMS256.txt https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt
+          archive=$(awk '/linux-x64.tar.xz$/ {print $2; exit}' SHASUMS256.txt)
+          test -n "$archive"
+          curl -fsSLO "https://nodejs.org/dist/latest-v24.x/$archive"
+          grep -F "  $archive" SHASUMS256.txt | sha256sum --check
+          tar -xJf "$archive"
+          echo "$RUNNER_TEMP/${archive%.tar.xz}/bin" >> "$GITHUB_PATH"
+      - name: Check Node
+        run: |
+          node --version
+          npm --version
+          node -e "if (Number(process.versions.node.split('.')[0]) !== 24) process.exit(1)"
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Test
+        run: npm test
+      - name: Lint
+        run: npm run lint
+  mirror:
+    needs: [cli, gui]
+    if: github.repository == 'Abir-Nova/chocolatine-source' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set mirror SSH paths
+        run: |
+          git config --local core.sshCommand "ssh -i /github/home/.ssh/id_rsa -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/github/home/.ssh/known_hosts"
+      - uses: yesolutions/mirror-action@v0.7.0
+        with:
+          PUSH_ALL_REFS: "false"
+          REMOTE: git@github.com:Abir-Nova/chocolatine-mirror.git
+          GIT_SSH_PRIVATE_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          GIT_SSH_KNOWN_HOSTS: ${{ secrets.GIT_SSH_KNOWN_HOSTS }}

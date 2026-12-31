@@ -1,0 +1,10 @@
+name: What time is it
+
+on: push
+
+jobs:
+  show-date:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show date
+        run: date

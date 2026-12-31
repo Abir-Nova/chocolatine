@@ -1,0 +1,15 @@
+name: Repository size
+
+on: push
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Show branch
+        run: echo "$GITHUB_REF_NAME"
+
+      - name: Show size
+        run: du -skh --exclude=".git"

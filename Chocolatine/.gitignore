@@ -1,0 +1,21 @@
+# AI-created review and working copies
+Project/.guide-render/
+Project/.study-source/
+Project/.study-repair-test/
+Project/.study-final-test/
+Project/pdf-review/
+Project/.guide-layout.png
+Project/.guide-qa.pdf
+Project/build_project_guide.py
+Project/finalize_project_guide.py
+Project/inspect_guide_layout.py
+
+# Guides and defense support
+Bootstrap/Chocolatine Bootstrap Guide.docx
+Project/Chocolatine Project Guide.docx
+Project/Chocolatine Project Guide updated .docx
+Project/Chocolatine Defense Support.docx
+
+# Duplicate import and kit already represented by the finished project
+Project/calc-import/
+Project/Chocolatine Project Kit/
